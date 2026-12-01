@@ -318,7 +318,9 @@ function apply(){
   const vr=vp.getBoundingClientRect(), mw=W*S, mh=H*S;
   if(vr.width&&vr.height){ TX=Math.min(vr.width*0.5, Math.max(vr.width*0.5-mw, TX)); TY=Math.min(vr.height*0.5, Math.max(vr.height*0.5-mh, TY)); }
   stage.style.transform=`translate(${TX}px,${TY}px) scale(${S})`;
-  stage.style.setProperty('--inv', String(1/S));
+  // Markers are smaller when zoomed out (45% at full-map view) and reach full size after ~8x zoom.
+  const pinK=Math.min(1, 0.45+0.55*Math.log2(Math.max(1,S/(fitS||S)))/3);
+  stage.style.setProperty('--inv', String(pinK/S));
   placePop(); scheduleTiles();
 }
 function fit(){
