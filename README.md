@@ -33,10 +33,20 @@ and works offline.
 
 It opens full screen with the VI icon, like a normal app.
 
-## Your markers
+## Using it
 
-Markers are saved on the device you add them on. Use **Log → Export backup** now and then to save
-a backup file, and **Import backup** to restore it or move your markers to another phone.
+- **Add a marker:** tap the map, pick Car, Bike or Event, write a note and save.
+- **Photos:** in the marker window, tap **Take photo** to use the camera, or **From gallery** to pick
+  existing pictures (up to 6 per marker). Tap a thumbnail to see it full screen.
+- **Move a marker:** press and hold it, then drag (on a computer, just drag it).
+- **Edit or delete:** tap the marker.
+
+## Your markers and photos
+
+Markers and photos are saved on the device you add them on (on iPhone, the home-screen app keeps
+its own copy, separate from Safari). Use **Log → Export backup** now and then to save a backup file
+with all your markers and photos, and **Import backup** to restore it or move everything to another
+phone.
 
 ## Updating the app
 
