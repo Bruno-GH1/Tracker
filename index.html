@@ -56,7 +56,7 @@ main{position:relative;min-height:0}
 .scrim{position:fixed;inset:0;background:rgba(3,10,13,.55);z-index:19;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.open{opacity:1;pointer-events:auto}
 .viewport.dragging{cursor:grabbing}
-.stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
 .stage>canvas,.stage>img{display:block;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .tmap{position:absolute;inset:0;background:#2f90b0}
 .tl{position:absolute;inset:0}
@@ -275,7 +275,7 @@ function setTileMode(on){ tileMode=on; maxS=on?1.2:null; $('credit').hidden=!on;
 function useTileMap(){
   grid=null; updateFoot(); setTileMode(true);
   const root=document.createElement('div'); root.className='tmap';
-  tileLayers=TILES.levels.map(L=>{ const d=document.createElement('div'); d.className='tl'; root.appendChild(d); return {L,el:d,loaded:{}}; });
+  tileLayers=TILES.levels.map(L=>{ const d=document.createElement('div'); d.className='tl'; root.appendChild(d); return {L,el:d,loaded:{},count:0}; });
   setMapContent(root,TILES.W,TILES.H);
 }
 function scheduleTiles(){ if(!tileMode||tilesRaf) return; tilesRaf=requestAnimationFrame(()=>{ tilesRaf=0; updateTiles(); }); }
@@ -285,16 +285,22 @@ function updateTiles(){
   const want = eff>0.55 ? 2 : eff>0.12 ? 1 : 0;
   const lx0=-TX/S, ly0=-TY/S, lx1=(r.width-TX)/S, ly1=(r.height-TY)/S;
   tileLayers.forEach((T,i)=>{
-    const on = i<=want; T.el.style.display = on?'':'none'; if(!on) return;
+    // Levels finer than needed are emptied so the browser can free their memory.
+    if(i>want){ if(T.count){ T.el.textContent=''; T.loaded={}; T.count=0; } return; }
     const span=T.L.ts*T.L.k;
     const ax=Math.max(0,Math.floor(lx0/span)), bx=Math.min(T.L.nx-1,Math.floor(lx1/span));
     const ay=Math.max(0,Math.floor(ly0/span)), by=Math.min(T.L.ny-1,Math.floor(ly1/span));
+    // Drop tiles that are well off screen.
+    for(const key in T.loaded){
+      const xy=key.split('_'), x=+xy[0], y=+xy[1];
+      if(x<ax-1||x>bx+1||y<ay-1||y>by+1){ T.loaded[key].remove(); delete T.loaded[key]; T.count--; }
+    }
     for(let y=ay;y<=by;y++) for(let x=ax;x<=bx;x++){
-      const key=x+'_'+y; if(T.loaded[key]) continue; T.loaded[key]=1;
+      const key=x+'_'+y; if(T.loaded[key]) continue;
       const im=new Image(); im.decoding='async'; im.alt=''; im.draggable=false;
       const w=Math.min(span,TILES.W-x*span), h=Math.min(span,TILES.H-y*span);
       im.style.left=(x*span)+'px'; im.style.top=(y*span)+'px'; im.style.width=(w+T.L.k)+'px'; im.style.height=(h+T.L.k)+'px';
-      im.src='tiles/'+T.L.dir+'/'+key+'.jpg'; T.el.appendChild(im);
+      im.src='tiles/'+T.L.dir+'/'+key+'.jpg'; T.el.appendChild(im); T.loaded[key]=im; T.count++;
     }
   });
 }
@@ -309,6 +315,8 @@ function useImageMap(src, g){
 
 /* ---------- Pan & zoom ---------- */
 function apply(){
+  const vr=vp.getBoundingClientRect(), mw=W*S, mh=H*S;
+  if(vr.width&&vr.height){ TX=Math.min(vr.width*0.5, Math.max(vr.width*0.5-mw, TX)); TY=Math.min(vr.height*0.5, Math.max(vr.height*0.5-mh, TY)); }
   stage.style.transform=`translate(${TX}px,${TY}px) scale(${S})`;
   stage.style.setProperty('--inv', String(1/S));
   placePop(); scheduleTiles();
