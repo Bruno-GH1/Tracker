@@ -76,7 +76,20 @@ body{touch-action:manipulation}
   width:34px;height:42px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .pin svg.drop{width:34px;height:42px;display:block}
 .pin svg.ic{position:absolute;left:8px;top:7px;width:18px;height:18px;color:#14232a}
-.pin.active button{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px rgba(255,255,255,.9))}
+.pin.active button{transform:translate(-50%,-100%) scale(calc(var(--full,1) * 1.2));filter:drop-shadow(0 0 7px rgba(255,255,255,.95))}
+.loc{position:absolute;z-index:8;left:12px;right:12px;top:12px;max-width:440px;margin-inline:auto;background:var(--panel);border:1px solid rgba(190,225,220,.3);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);padding:10px 10px 10px 12px;display:flex;align-items:center;gap:10px}
+.loc .badge{width:34px;height:34px;flex:none;border-radius:8px;background:var(--c);display:grid;place-items:center;color:#14232a}
+.loc .badge svg{width:20px;height:20px}
+.loc .txt{flex:1;min-width:0}
+.loc .t{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc .s{font-size:12px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc .btn{flex:none}
+.loc .x{width:40px;height:40px;justify-content:center;padding:0;font-size:20px}
+.beacon{position:absolute;left:0;top:calc(-21px * var(--full,1));width:0;height:0;pointer-events:none}
+.beacon::before,.beacon::after{content:"";position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 14px rgba(255,255,255,.8);opacity:0;animation:ping 1.7s ease-out infinite}
+.beacon::after{animation-delay:.85s}
+@keyframes ping{0%{transform:scale(calc(var(--full,1) * .35));opacity:.95}100%{transform:scale(calc(var(--full,1) * 1.5));opacity:0}}
+@media (prefers-reduced-motion:reduce){.beacon::before{animation:none!important;opacity:.9;transform:scale(calc(var(--full,1) * .7))}.beacon::after{display:none}}
 .pin.dragging{z-index:6!important}
 .pin.dragging button{transform:translate(-50%,-100%) scale(calc(var(--inv,1) * 1.3));filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
 .photos{display:flex;flex-direction:column;gap:8px}
@@ -221,7 +234,7 @@ aside.open{transform:none;visibility:visible}
 (function(){
 const TYPES = {
   car:   {label:'Car',   color:'var(--car)',   icon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 11.2 6 6.8A2 2 0 0 1 7.9 5.5h8.2a2 2 0 0 1 1.9 1.3l1.8 4.4A2.5 2.5 0 0 1 21.5 13.5V17a1 1 0 0 1-1 1h-1.1a2.4 2.4 0 0 1-4.7 0H9.3a2.4 2.4 0 0 1-4.7 0H3.5a1 1 0 0 1-1-1v-3.5a2.5 2.5 0 0 1 1.7-2.3zM6.5 11h11l-1.3-3.4H7.8z"/></svg>'},
-  bike:  {label:'Bike',  color:'var(--bike)',  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16" r="3.2"/><circle cx="18.5" cy="16" r="3.2"/><path d="M5.5 16 9 10h6l3.5 6M13 6h2.5l-.5 4M9 10 7.5 7H5"/></svg>'},
+  bike:  {label:'Motorcycle',  color:'var(--bike)',  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16.5" r="3.2"/><circle cx="19" cy="16.5" r="3.2"/><path d="M5 16.5l3-5h5.5l3 5.5M8 11.5 6.5 8.5H4.5M13.5 11.5l-1-3.5h-2.5M14 8l4-1.5 1 4.2"/></svg>'},
   event: {label:'Event', color:'var(--event)', icon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>'}
 };
 const DROP = c => `<svg class="drop" viewBox="0 0 34 42"><path d="M17 41C17 41 2 25.5 2 16A15 15 0 0 1 32 16C32 25.5 17 41 17 41Z" fill="${c}" stroke="#fff" stroke-width="2.4"/></svg>`;
@@ -351,7 +364,7 @@ function apply(){
   stage.style.transform=`translate(${TX}px,${TY}px) scale(${S})`;
   // Markers are smaller when zoomed out (32% at full-map view) and reach full size after ~8x zoom.
   const pinK=Math.min(1, 0.32+0.68*Math.log2(Math.max(1,S/(fitS||S)))/3);
-  stage.style.setProperty('--inv', String(pinK/S));
+  stage.style.setProperty('--inv', String(pinK/S)); stage.style.setProperty('--full', String(1/S));
   placePop(); scheduleTiles();
 }
 function fit(){
@@ -375,7 +388,7 @@ window.addEventListener('resize', ()=>{
 
 const ptrs=new Map(); let downAt=null, moved=false, pinch=null;
 vp.addEventListener('pointerdown', e=>{
-  if(e.target.closest('.pop,.zoom,.pin,.hint,.credit')) return;
+  if(e.target.closest('.pop,.loc,.zoom,.pin,.hint,.credit')) return;
   vp.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===1){ downAt={x:e.clientX,y:e.clientY,tx:TX,ty:TY}; moved=false; }
   if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y), s:S}; moved=true; }
@@ -396,14 +409,14 @@ function endPtr(e){
   if(ptrs.size===0){
     if(downAt && !moved && e.type==='pointerup'){
       const m=toMap(e.clientX,e.clientY);
-      if(m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1){ if(pop) closePop(); else openNew(m.x,m.y); }
-      else if(pop) closePop();
+      if(m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1){ if(pop||locEl) closePop(); else openNew(m.x,m.y); }
+      else if(pop||locEl) closePop();
     }
     downAt=null;
   } else { const p=[...ptrs.values()][0]; downAt={x:p.x,y:p.y,tx:TX,ty:TY}; }
 }
 vp.addEventListener('pointerup', endPtr); vp.addEventListener('pointercancel', endPtr);
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && pop) closePop(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && (pop||locEl)) closePop(); });
 
 /* ---------- Photos (kept on this device in IndexedDB) ---------- */
 const MAX_PHOTOS=6;
@@ -491,12 +504,12 @@ function renderPins(){
     b.innerHTML=DROP(t.color)+t.icon.replace('<svg','<svg class="ic"');
     b.addEventListener('pointerdown', e=>{ e.stopPropagation(); startPinDrag(e, m, d, b); });
     b.addEventListener('click', e=>{ e.stopPropagation(); if(e.detail===0) openEdit(m.id); });
-    d.appendChild(b); stage.appendChild(d);
+    d.appendChild(b); if(m.id===activeId){ const bc=document.createElement('div'); bc.className='beacon'; d.appendChild(bc); } stage.appendChild(d);
   }
 }
 
 /* ---------- Popup ---------- */
-function closePop(){ if(pop){ if(pop._discard) pop._discard(); pop.remove(); pop=null; } if(ghost){ ghost.remove(); ghost=null; } popAnchor=null; if(activeId){ activeId=null; renderPins(); renderList(); } }
+function closePop(){ if(locEl){ locEl.remove(); locEl=null; } if(pop){ if(pop._discard) pop._discard(); pop.remove(); pop=null; } if(ghost){ ghost.remove(); ghost=null; } popAnchor=null; if(activeId){ activeId=null; renderPins(); renderList(); } }
 function placePop(){
   if(!pop||!popAnchor) return;
   const r=vp.getBoundingClientRect();
@@ -619,12 +632,48 @@ function openEdit(id){
   });
   popAnchor={x:m.x,y:m.y,pin:true}; activeId=id; renderPins(); renderList(); placePop(); keepAnchorVisible();
 }
+let flyRaf=0;
+function flyTo(tx,ty,ts,done){
+  cancelAnimationFrame(flyRaf);
+  const s0=S,x0=TX,y0=TY,t0=performance.now(),dur=window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:650;
+  // Zoom along a smooth path so the target never jumps: interpolate the map point under the screen centre.
+  const step=now=>{
+    const k=dur?Math.min(1,(now-t0)/dur):1, e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    S=s0*Math.pow(ts/s0,e); TX=x0+(tx-x0)*e; TY=y0+(ty-y0)*e; apply();
+    if(k<1) flyRaf=requestAnimationFrame(step); else if(done) done();
+  };
+  flyRaf=requestAnimationFrame(step);
+}
+let locEl=null;
+function showLocator(id){
+  const m=markers.find(z=>z.id===id); if(!m) return;
+  if(locEl){ locEl.remove(); locEl=null; }
+  const t=TYPES[m.type]||TYPES.event;
+  const el=document.createElement('div'); el.className='loc'; el.setAttribute('role','group'); el.setAttribute('aria-label','Selected marker');
+  const bd=document.createElement('div'); bd.className='badge'; bd.style.setProperty('--c',t.color); bd.innerHTML=t.icon;
+  const tx=document.createElement('div'); tx.className='txt';
+  const a=document.createElement('div'); a.className='t'; a.textContent=m.title||(t.label+' find');
+  const g=gridRef(m.x,m.y); const b2=document.createElement('div'); b2.className='s'; b2.textContent=m.desc||(g?'Grid '+g:'');
+  tx.append(a,b2);
+  const eb=document.createElement('button'); eb.type='button'; eb.className='btn primary'; eb.textContent='Edit'; eb.onclick=()=>{ openEdit(id); };
+  const xb=document.createElement('button'); xb.type='button'; xb.className='btn x'; xb.textContent='×'; xb.setAttribute('aria-label','Close'); xb.onclick=closePop;
+  el.append(bd,tx,eb,xb);
+  el.addEventListener('pointerdown',e=>e.stopPropagation()); el.addEventListener('wheel',e=>e.stopPropagation());
+  vp.appendChild(el); locEl=el;
+}
 function focusMarker(id){
   const m=markers.find(z=>z.id===id); if(!m) return;
   setDrawer(false);
+  // A hidden (filtered / searched out) marker would show nothing, so bring it back first.
+  if(!visible(m)){ filters[m.type]=true; query=''; $('search').value=''; renderChips(); }
+  if(pop) closePop();
+  if(locEl){ locEl.remove(); locEl=null; }
+  activeId=id; renderPins(); renderList();
   const r=vp.getBoundingClientRect();
-  const tgt=tileMode?Math.max(fitS*2.2,0.12):fitS*2.2; if(S<tgt){ S=tgt; }
-  TX=r.width/2-m.x*W*S; TY=r.height*0.62-m.y*H*S; apply(); openEdit(id);
+  const want=tileMode?Math.max(0.3,fitS*6):fitS*5;
+  const ts=Math.max(S,Math.min(maxS||fitS*14,want));
+  const tx=r.width/2-m.x*W*ts, ty=r.height*0.58-m.y*H*ts;
+  flyTo(tx,ty,ts,()=>{ if(activeId===id && markers.some(z=>z.id===id)) showLocator(id); });
 }
 
 /* ---------- Panel ---------- */
