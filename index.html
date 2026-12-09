@@ -83,7 +83,12 @@ body{touch-action:manipulation}
 .loc .txt{flex:1;min-width:0}
 .loc .t{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .loc .s{font-size:12px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc{flex-wrap:wrap}
 .loc .btn{flex:none}
+.loc .pics{flex-basis:100%;display:flex;gap:8px;overflow-x:auto;padding-top:2px}
+.loc .pics button{flex:none;padding:0;border:1px solid rgba(190,225,220,.3);border-radius:8px;overflow:hidden;background:#0c1a1f;width:96px;height:72px;cursor:pointer;position:relative}
+.loc .pics img{width:100%;height:100%;object-fit:cover;display:block}
+.loc .pics .more{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:1px 5px}
 .loc .x{width:40px;height:40px;justify-content:center;padding:0;font-size:20px}
 .beacon{position:absolute;left:0;top:calc(-21px * var(--full,1));width:0;height:0;pointer-events:none}
 .beacon::before,.beacon::after{content:"";position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 14px rgba(255,255,255,.8);opacity:0;animation:ping 1.7s ease-out infinite}
@@ -234,7 +239,7 @@ aside.open{transform:none;visibility:visible}
 (function(){
 const TYPES = {
   car:   {label:'Car',   color:'var(--car)',   icon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 11.2 6 6.8A2 2 0 0 1 7.9 5.5h8.2a2 2 0 0 1 1.9 1.3l1.8 4.4A2.5 2.5 0 0 1 21.5 13.5V17a1 1 0 0 1-1 1h-1.1a2.4 2.4 0 0 1-4.7 0H9.3a2.4 2.4 0 0 1-4.7 0H3.5a1 1 0 0 1-1-1v-3.5a2.5 2.5 0 0 1 1.7-2.3zM6.5 11h11l-1.3-3.4H7.8z"/></svg>'},
-  bike:  {label:'Motorcycle',  color:'var(--bike)',  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16.5" r="3.2"/><circle cx="19" cy="16.5" r="3.2"/><path d="M5 16.5l3-5h5.5l3 5.5M8 11.5 6.5 8.5H4.5M13.5 11.5l-1-3.5h-2.5M14 8l4-1.5 1 4.2"/></svg>'},
+  bike:  {label:'Motorcycle',  color:'var(--bike)',  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="3"/><circle cx="19.5" cy="17" r="3"/><path d="M5 17l5.5-3M19.5 17l-2.8-6.5" /><path fill="currentColor" d="M3 9.5l5 1.2 3-1.7h3.2l1.3-1.8 1.5.9-.9 2L22 14.2l-.4 1.1-4.4-.6-3-1.7-3.3 1.4-2.8-.2-1-2.6z"/></svg>'},
   event: {label:'Event', color:'var(--event)', icon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>'}
 };
 const DROP = c => `<svg class="drop" viewBox="0 0 34 42"><path d="M17 41C17 41 2 25.5 2 16A15 15 0 0 1 32 16C32 25.5 17 41 17 41Z" fill="${c}" stroke="#fff" stroke-width="2.4"/></svg>`;
@@ -658,6 +663,10 @@ function showLocator(id){
   const eb=document.createElement('button'); eb.type='button'; eb.className='btn primary'; eb.textContent='Edit'; eb.onclick=()=>{ openEdit(id); };
   const xb=document.createElement('button'); xb.type='button'; xb.className='btn x'; xb.textContent='×'; xb.setAttribute('aria-label','Close'); xb.onclick=closePop;
   el.append(bd,tx,eb,xb);
+  const ph=Array.isArray(m.photos)?m.photos:[];
+  if(ph.length){ const row=document.createElement('div'); row.className='pics';
+    ph.forEach((pid,i)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','View photo '+(i+1)); const im=document.createElement('img'); im.alt=''; b.appendChild(im); photoURL(pid).then(u=>{ if(u) im.src=u; else b.remove(); }); b.onclick=()=>openViewer(pid); row.appendChild(b); });
+    el.appendChild(row); }
   el.addEventListener('pointerdown',e=>e.stopPropagation()); el.addEventListener('wheel',e=>e.stopPropagation());
   vp.appendChild(el); locEl=el;
 }

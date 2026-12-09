@@ -1,6 +1,6 @@
 // GTA Tracker service worker: lets the app open offline and keeps map tiles cached.
 // Bump VERSION whenever you change index.html so phones pick up the new version.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const SHELL = 'gta-tracker-shell-' + VERSION;
 const TILES = 'gta-tracker-tiles-v2';
 
