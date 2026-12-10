@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box}
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;font-size:14px}
 [hidden]{display:none!important}
 /* Layout: full-screen pannable chart (sea + land) with a slim log panel on the right; stacks below on phones. Single dark "dusk chart" look. */
@@ -68,7 +68,7 @@ body{touch-action:manipulation}
 .tmap{position:absolute;inset:0;background:#2f90b0}
 .tl{position:absolute;inset:0}
 .tl img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.credit{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;max-width:calc(100% - 90px);
+.credit{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px) * .4);z-index:5;max-width:calc(100% - 70px);
   background:rgba(8,24,30,.78);border-radius:6px;padding:4px 8px;font-size:10.5px;line-height:1.4;color:var(--muted)}
 .credit a{color:var(--ink)}
 .pin{position:absolute;width:0;height:0;z-index:2}
@@ -119,7 +119,7 @@ body{touch-action:manipulation}
 .pin.hidden{display:none}
 .ghost{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--accent);transform:translate(-50%,-50%) scale(var(--inv,1));z-index:3;pointer-events:none}
 
-.zoom{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoom{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px) * .4);display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoom .btn{width:38px;height:38px;justify-content:center;padding:0;font-size:18px}
 .hint{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:44px;z-index:5;background:rgba(8,24,30,.82);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--muted);max-width:calc(100% - 90px)}
 .coords{font-family:var(--mono);font-size:11px;color:var(--ink)}
@@ -176,7 +176,6 @@ aside.open{transform:none;visibility:visible}
   .hint{display:none}
   .btn{font-size:15px;padding:10px 14px}
   .zoom .btn{width:46px;height:46px;font-size:22px}
-  .zoom{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   input[type=text],input[type=search],textarea{font-size:16px;padding:11px 12px}
   .pop.sheet{left:8px!important;right:8px;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;padding:16px;gap:14px;max-height:calc(100% - 24px);overflow:auto}
   .pop h2{font-size:24px}
@@ -212,14 +211,17 @@ aside.open{transform:none;visibility:visible}
 .zl .zt{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
 .zl .zd{fill:rgba(255,224,102,.22);stroke:#fff;stroke-width:2.5;stroke-dasharray:7 5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .zl .zv{fill:#fff;stroke:#14232a;stroke-width:2;vector-effect:non-scaling-stroke}
-details.areas{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:2px 10px 8px;background:rgba(255,255,255,.02)}
-details.areas summary{cursor:pointer;font-weight:600;font-size:13px;padding:8px 0;color:var(--ink)}
-details.areas .n{font-weight:600;color:var(--muted);margin-left:4px}
+.zpanel{position:absolute;z-index:7;top:10px;right:calc(8px + env(safe-area-inset-right,0px));width:min(330px,calc(100% - 16px));max-height:calc(100% - 20px);overflow:auto;background:var(--panel);border:1px solid rgba(255,224,102,.45);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);padding:10px 12px}
+.zpanel[hidden]{display:none}
+.zpanel .zh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.zpanel .n{font-weight:600;color:var(--muted);margin-left:4px}
+.zpanel .close{width:36px;height:36px;padding:0;justify-content:center;font-size:20px}
+.zoom #zBtn[aria-expanded="true"]{background:#ffe066;color:#14232a;border-color:#ffe066}
 .areas .arow{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;margin:6px 0;color:var(--muted)}
 .areas label{display:flex;gap:7px;align-items:center}
 .areas input[type=checkbox]{width:18px;height:18px;accent-color:#ffe066}
 .areas input[type=range]{accent-color:#ffe066;width:120px}
-#zList{max-height:30vh;overflow:auto}
+#zList{overflow:visible}
 .zitem{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:var(--panel-2)}
 .zitem .zn{flex:1;min-width:0;cursor:pointer;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zitem .btn{padding:5px 9px;font-size:12px}
@@ -247,7 +249,15 @@ details.areas .n{font-weight:600;color:var(--muted);margin-left:4px}
       <div class="stage" id="stage"></div>
       <div class="hint" id="hint">Click anywhere on the map to drop a marker · drag to pan · scroll to zoom <span class="coords" id="cursor"></span></div>
       <div class="credit" id="credit" hidden>Map: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Map Tiles</a> by gtadb.org &amp; contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · re-tiled for this app</div>
+      <div class="zpanel areas" id="areas" hidden role="dialog" aria-label="Checked areas">
+        <div class="zh"><b>Checked areas <span class="n" id="zCount">0</span></b><button class="btn close" id="zClose" type="button" aria-label="Close">×</button></div><div class="arow"><label><input type="checkbox" id="zShow"> Show</label><label><input type="checkbox" id="zDim"> Dim the rest</label></div>
+          <div class="arow"><label><input type="checkbox" id="zAuto"> Circles around checked houses</label></div>
+          <div class="arow"><label>Circle size <input type="range" id="zR" min="60" max="400" step="10" aria-label="Circle size"></label></div>
+          <div class="arow"><button class="btn primary" id="zDraw" type="button">Draw an area</button></div>
+          <div id="zList"></div>
+        </div>
       <div class="zoom">
+        <button class="btn" id="zBtn" type="button" aria-label="Checked areas" aria-expanded="false" title="Checked areas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="m9 12 2 2 4-4"/></svg></button>
         <button class="btn" id="zin" type="button" aria-label="Zoom in">+</button>
         <button class="btn" id="zout" type="button" aria-label="Zoom out">−</button>
         <button class="btn" id="zfit" type="button" aria-label="Fit map" title="Fit map">
@@ -261,13 +271,6 @@ details.areas .n{font-weight:600;color:var(--muted);margin-left:4px}
           <button class="btn close" id="closeLog" type="button" aria-label="Close log">×</button></div>
         <input type="search" id="search" placeholder="Search titles and notes" aria-label="Search markers">
         <div class="chips" id="chips"></div>
-        <details class="areas" id="areas"><summary>Checked areas <span class="n" id="zCount">0</span></summary>
-          <div class="arow"><label><input type="checkbox" id="zShow"> Show</label><label><input type="checkbox" id="zDim"> Dim the rest</label></div>
-          <div class="arow"><label><input type="checkbox" id="zAuto"> Circles around checked houses</label></div>
-          <div class="arow"><label>Circle size <input type="range" id="zR" min="60" max="400" step="10" aria-label="Circle size"></label></div>
-          <div class="arow"><button class="btn primary" id="zDraw" type="button">Draw an area</button></div>
-          <div id="zList"></div>
-        </details>
       </div>
       <div class="list" id="list"></div>
       <div class="foot"><span id="foot"></span>
@@ -442,7 +445,7 @@ window.addEventListener('resize', ()=>{
 
 const ptrs=new Map(); let downAt=null, moved=false, pinch=null;
 vp.addEventListener('pointerdown', e=>{
-  if(e.target.closest('.pop,.loc,.zoom,.pin,.hint,.credit,.drawbar')) return;
+  if(e.target.closest('.pop,.loc,.zoom,.pin,.hint,.credit,.drawbar,.zpanel')) return;
   stopFly(true);
   vp.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===1){ downAt={x:e.clientX,y:e.clientY,tx:TX,ty:TY}; moved=false; }
@@ -826,7 +829,7 @@ function dbStore(db){
 function setDrawer(open){
   $('drawer').classList.toggle('open',open); $('scrim').classList.toggle('open',open);
   $('logBtn').setAttribute('aria-expanded',String(open));
-  if(open){ stopFly(false); if(draw) endDraw(); if(pop||locEl) closePop(); setTimeout(()=>$('closeLog').focus({preventScroll:true}),50); }
+  if(open){ stopFly(false); if(draw) endDraw(); if(!$('areas').hidden) setZPanel(false); if(pop||locEl) closePop(); setTimeout(()=>$('closeLog').focus({preventScroll:true}),50); }
 }
 $('logBtn').onclick=()=>setDrawer(!$('drawer').classList.contains('open'));
 $('closeLog').onclick=()=>{ setDrawer(false); $('logBtn').focus(); };
@@ -936,7 +939,7 @@ function renderZoneList(){
   });
 }
 function focusZone(z){
-  setDrawer(false); if(pop||locEl) closePop(); stopFly(false);
+  setZPanel(false); setDrawer(false); if(pop||locEl) closePop(); stopFly(false);
   let x0=1,y0=1,x1=0,y1=0; for(let i=0;i<z.points.length;i+=2){ x0=Math.min(x0,z.points[i]); x1=Math.max(x1,z.points[i]); y0=Math.min(y0,z.points[i+1]); y1=Math.max(y1,z.points[i+1]); }
   const r=vp.getBoundingClientRect(); const bw=Math.max((x1-x0)*W,1), bh=Math.max((y1-y0)*H,1);
   let ts=Math.min(r.width*0.8/bw, r.height*0.7/bh); ts=Math.max(fitS*.6, Math.min(maxS||fitS*14, ts));
@@ -979,8 +982,12 @@ function buildDrawbar(){
     mk('Done',()=>{ if(n>=3){ draw.naming=true; buildDrawbar(); } },'primary',n<3), mk('Cancel',endDraw));
   drawbar.append(ht,rw,rw2);
 }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && draw) endDraw(); });
-$('zDraw').onclick=startDraw;
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(draw) endDraw(); else if(!$('areas').hidden) setZPanel(false); } });
+function setZPanel(open){ const p=$('areas'); p.hidden=!open; $('zBtn').setAttribute('aria-expanded',String(open)); if(open){ if(pop||locEl) closePop(); stopFly(false); } }
+$('zBtn').onclick=()=>setZPanel($('areas').hidden);
+$('zClose').onclick=()=>setZPanel(false);
+$('areas').addEventListener('pointerdown',e=>e.stopPropagation()); $('areas').addEventListener('wheel',e=>e.stopPropagation());
+$('zDraw').onclick=()=>{ setZPanel(false); startDraw(); };
 $('zShow').checked=!!zopt.show; $('zDim').checked=!!zopt.dim; $('zAuto').checked=!!zopt.auto; $('zR').value=String(zopt.r);
 $('zShow').onchange=e=>{ zopt.show=e.target.checked; saveZopt(); renderZones(); };
 $('zDim').onchange=e=>{ zopt.dim=e.target.checked; saveZopt(); renderZones(); };
