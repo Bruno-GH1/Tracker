@@ -251,7 +251,7 @@ aside.open{transform:none;visibility:visible}
       <div class="credit" id="credit" hidden>Map: <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Map Tiles</a> by gtadb.org &amp; contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · re-tiled for this app</div>
       <div class="zpanel areas" id="areas" hidden role="dialog" aria-label="Checked areas">
         <div class="zh"><b>Checked areas <span class="n" id="zCount">0</span></b><button class="btn close" id="zClose" type="button" aria-label="Close">×</button></div><div class="arow"><label><input type="checkbox" id="zShow"> Show</label><label><input type="checkbox" id="zDim"> Dim the rest</label></div>
-          <div class="arow"><label><input type="checkbox" id="zAuto"> Circles around 4+ close checked houses</label></div>
+          <div class="arow"><label><input type="checkbox" id="zAuto"> Circles around close checked houses</label></div>
           <div class="arow"><label>Circle size <input type="range" id="zR" min="60" max="400" step="10" aria-label="Circle size"></label></div>
           <div class="arow"><button class="btn primary" id="zDraw" type="button">Draw an area</button></div>
           <div id="zList"></div>
@@ -767,7 +767,8 @@ function renderChips(){
 }
 function renderList(){
   const list=$('list'); list.innerHTML='';
-  const shown=markers.filter(visible).sort((a,b)=>(b.created||0)-(a.created||0));
+  const hasDesc=m=>!!String(m.desc||'').trim();
+  const shown=markers.filter(visible).sort((a,b)=>(hasDesc(b)-hasDesc(a))||((b.created||0)-(a.created||0)));
   $('count').textContent = shown.length===markers.length ? String(markers.length) : shown.length+' of '+markers.length;
   $('logCnt').textContent = String(markers.length);
   if(!markers.length){
