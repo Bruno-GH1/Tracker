@@ -767,8 +767,9 @@ function renderChips(){
 }
 function renderList(){
   const list=$('list'); list.innerHTML='';
-  const hasDesc=m=>!!String(m.desc||'').trim();
-  const shown=markers.filter(visible).sort((a,b)=>(hasDesc(b)-hasDesc(a))||((b.created||0)-(a.created||0)));
+  // Houses checked always go last; then records with a title before untitled ones; newest first within each.
+  const hasTitle=m=>!!String(m.title||'').trim(), isHouse=m=>m.type==='house';
+  const shown=markers.filter(visible).sort((a,b)=>(isHouse(a)-isHouse(b))||(hasTitle(b)-hasTitle(a))||((b.created||0)-(a.created||0)));
   $('count').textContent = shown.length===markers.length ? String(markers.length) : shown.length+' of '+markers.length;
   $('logCnt').textContent = String(markers.length);
   if(!markers.length){
